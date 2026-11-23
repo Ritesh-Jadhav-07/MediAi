@@ -12,13 +12,19 @@ import RegisterDoctorPage from './pages/auth/RegisterDoctorPage';
 import PatientDashboard from './pages/patient/PatientDashboard';
 import PatientProfilePage from './pages/patient/PatientProfilePage';
 import PatientDoctorsPage from './pages/patient/PatientDoctorsPage';
+import PatientAppointmentsPage from './pages/patient/PatientAppointmentsPage';
+import PatientReschedulePage from './pages/patient/PatientReschedulePage';
 import DoctorDashboard from './pages/doctor/DoctorDashboard';
 import DoctorProfilePage from './pages/doctor/DoctorProfilePage';
 import DoctorAvailabilityPage from './pages/doctor/DoctorAvailabilityPage';
+import DoctorRequestsPage from './pages/doctor/DoctorRequestsPage';
+import DoctorAppointmentsPage from './pages/doctor/DoctorAppointmentsPage';
+import DoctorReschedulePage from './pages/doctor/DoctorReschedulePage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminDoctorsPage from './pages/admin/AdminDoctorsPage';
 import AdminDoctorDetailPage from './pages/admin/AdminDoctorDetailPage';
 import AdminVerificationHistoryPage from './pages/admin/AdminVerificationHistoryPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { ROLES } from './utils/constants';
 
@@ -42,18 +48,24 @@ export default function App() {
                 <Route path="/patient/dashboard" element={<PatientDashboard />} />
                 <Route path="/patient/profile" element={<PatientProfilePage />} />
                 <Route path="/patient/doctors" element={<PatientDoctorsPage />} />
+                <Route path="/patient/appointments" element={<PatientAppointmentsPage />} />
+                <Route path="/patient/reschedule-requests" element={<PatientReschedulePage />} />
               </Route>
 
               <Route element={<RoleRoute roles={[ROLES.DOCTOR]} />}>
                 <Route path="/doctor/dashboard" element={<DoctorDashboard />} />
                 <Route path="/doctor/profile" element={<DoctorProfilePage />} />
                 <Route path="/doctor/availability" element={<DoctorAvailabilityPage />} />
+                <Route path="/doctor/requests" element={<DoctorRequestsPage />} />
+                <Route path="/doctor/appointments" element={<DoctorAppointmentsPage />} />
+                <Route path="/doctor/reschedule-requests" element={<DoctorReschedulePage />} />
               </Route>
 
               <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>
                 <Route path="/admin/dashboard" element={<AdminDashboard />} />
                 <Route path="/admin/doctors" element={<AdminDoctorsPage />} />
                 <Route path="/admin/doctors/:id" element={<AdminDoctorDetailPage />} />
+                <Route path="/admin/users" element={<AdminUsersPage />} />
                 <Route path="/admin/verification-history" element={<AdminVerificationHistoryPage />} />
               </Route>
             </Route>

@@ -7,9 +7,13 @@ import Alert from '../../components/ui/Alert';
 import Badge from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
 import Avatar from '../../components/ui/Avatar';
+import Modal, { ConfirmFooter } from '../../components/ui/Modal';
 import { PageLoader } from '../../components/ui/Spinner';
+import ScheduleFields, { emptySchedule } from '../../components/appointments/ScheduleFields';
 import { patientService } from '../../services/patient.service';
+import { appointmentService } from '../../services/appointment.service';
 import { getErrorMessage } from '../../utils/errors';
+import { datetimeLocalToIso } from '../../utils/format';
 
 export default function PatientDoctorsPage() {
   const [search, setSearch] = useState('');
@@ -18,6 +22,10 @@ export default function PatientDoctorsPage() {
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [bookingDoctor, setBookingDoctor] = useState(null);
+  const [schedule, setSchedule] = useState(emptySchedule);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -49,11 +57,36 @@ export default function PatientDoctorsPage() {
     });
   };
 
+  const onBook = async () => {
+    if (!bookingDoctor) return;
+    if (!schedule.appointmentDate || schedule.reason.trim().length < 3) {
+      setError('A future time and a reason of at least 3 characters are required.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const { data } = await appointmentService.book({
+        doctorId: bookingDoctor._id,
+        appointmentDate: datetimeLocalToIso(schedule.appointmentDate),
+        durationMinutes: Number(schedule.durationMinutes),
+        reason: schedule.reason.trim(),
+      });
+      setSuccess(data.message);
+      setBookingDoctor(null);
+      setSchedule(emptySchedule);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to book this appointment.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader
         title="Verified doctors"
-        description="Only administrators-approved clinicians appear in this directory."
+        description="Only administrator-approved clinicians appear here. Booking sends a pending request to the doctor."
       />
 
       <Card className="mb-6">
@@ -83,6 +116,7 @@ export default function PatientDoctorsPage() {
       </Card>
 
       <Alert variant="error" className="mb-4">{error}</Alert>
+      <Alert variant="success" className="mb-4">{success}</Alert>
 
       {loading ? (
         <PageLoader label="Finding verified doctors" />
@@ -119,10 +153,45 @@ export default function PatientDoctorsPage() {
                   <dd className="text-right font-medium text-slate-900">{doctor.medicalCouncil}</dd>
                 </div>
               </dl>
+              <Button
+                className="mt-5 w-full"
+                size="sm"
+                onClick={() => {
+                  setSchedule(emptySchedule);
+                  setBookingDoctor(doctor);
+                }}
+              >
+                Book appointment
+              </Button>
             </Card>
           ))}
         </div>
       )}
+
+      <Modal
+        open={Boolean(bookingDoctor)}
+        title={`Book with ${bookingDoctor?.userId?.name || 'this doctor'}`}
+        onClose={() => setBookingDoctor(null)}
+        footer={
+          <ConfirmFooter
+            confirmLabel="Send request"
+            onCancel={() => setBookingDoctor(null)}
+            onConfirm={onBook}
+            loading={busy}
+          />
+        }
+      >
+        <p className="mb-3 text-sm text-slate-600">
+          The doctor must accept this request before the time is reserved.
+        </p>
+        <ScheduleFields
+          values={schedule}
+          onChange={setSchedule}
+          reasonLabel="Reason for visit"
+          reasonRequired
+          reasonHint="3 to 1000 characters."
+        />
+      </Modal>
     </div>
   );
 }

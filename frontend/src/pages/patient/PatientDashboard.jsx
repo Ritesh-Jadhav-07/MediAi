@@ -8,12 +8,15 @@ import Badge from '../../components/ui/Badge';
 import { PageLoader } from '../../components/ui/Spinner';
 import { useAuth } from '../../hooks/useAuth';
 import { patientService } from '../../services/patient.service';
+import { appointmentService } from '../../services/appointment.service';
 import { getErrorMessage } from '../../utils/errors';
 
 export default function PatientDashboard() {
   const { user } = useAuth();
   const [profile, setProfile] = useState(null);
   const [doctorsCount, setDoctorsCount] = useState(null);
+  const [appointmentCount, setAppointmentCount] = useState(null);
+  const [rescheduleCount, setRescheduleCount] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -21,13 +24,17 @@ export default function PatientDashboard() {
     let mounted = true;
     (async () => {
       try {
-        const [profileRes, doctorsRes] = await Promise.all([
+        const [profileRes, doctorsRes, appointmentsRes, rescheduleRes] = await Promise.all([
           patientService.getProfile(),
           patientService.getDoctors(),
+          appointmentService.getPatientAppointments({ page: 1, limit: 1 }),
+          appointmentService.getPatientRescheduleRequests({ page: 1, limit: 1 }),
         ]);
         if (!mounted) return;
         setProfile(profileRes.data.data);
         setDoctorsCount(doctorsRes.data.count ?? doctorsRes.data.data?.length ?? 0);
+        setAppointmentCount(appointmentsRes.data.pagination?.totalAppointments ?? 0);
+        setRescheduleCount(rescheduleRes.data.pagination?.totalRequests ?? 0);
       } catch (err) {
         if (mounted) setError(getErrorMessage(err));
       } finally {
@@ -53,7 +60,7 @@ export default function PatientDashboard() {
     <div>
       <PageHeader
         title={`Welcome, ${user?.name?.split(' ')[0] || 'there'}`}
-        description="Review your profile completeness and browse verified doctors."
+        description="Keep your profile current, browse verified doctors, and manage appointment requests."
       />
       <Alert variant="error" className="mb-6">
         {error}
@@ -77,13 +84,33 @@ export default function PatientDashboard() {
             </Button>
           </Link>
         </Card>
+        <Card>
+          <p className="text-sm font-medium text-slate-500">Appointments</p>
+          <p className="mt-2 text-3xl font-semibold text-slate-900">{appointmentCount ?? '—'}</p>
+          <p className="mt-1 text-sm text-slate-500">All requests and visits on your record.</p>
+          <Link to="/patient/appointments">
+            <Button className="mt-5" size="sm">
+              View appointments
+            </Button>
+          </Link>
+        </Card>
+        <Card>
+          <p className="text-sm font-medium text-slate-500">Doctor reschedule requests</p>
+          <p className="mt-2 text-3xl font-semibold text-slate-900">{rescheduleCount ?? '—'}</p>
+          <p className="mt-1 text-sm text-slate-500">Proposed times waiting for your decision.</p>
+          <Link to="/patient/reschedule-requests">
+            <Button className="mt-5" variant="outline" size="sm">
+              Review requests
+            </Button>
+          </Link>
+        </Card>
         <Card className="sm:col-span-2">
           <p className="text-sm font-medium text-slate-500">Verified directory</p>
           <p className="mt-2 text-3xl font-semibold text-slate-900">
             {doctorsCount ?? '—'}
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            Doctors shown here have already passed administrator verification.
+            Book a pending request with a verified, active doctor.
           </p>
           <Link to="/patient/doctors">
             <Button className="mt-5" size="sm">

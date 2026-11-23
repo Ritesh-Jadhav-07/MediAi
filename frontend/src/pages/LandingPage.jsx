@@ -59,15 +59,15 @@ export default function LandingPage() {
           {[
             {
               title: 'Patients',
-              body: 'Maintain your profile and browse doctors who have already been verified by MediAI administrators.',
+              body: 'Maintain your profile, browse verified doctors, book visits, and respond to reschedule proposals.',
             },
             {
               title: 'Doctors',
-              body: 'Submit credentials at registration. Access stays limited until an administrator approves your account.',
+              body: 'Submit credentials at registration, then accept bookings, record outcomes, and propose new times after approval.',
             },
             {
               title: 'Administrators',
-              body: 'Review pending applications, approve or reject with a recorded reason, and inspect verification history.',
+              body: 'Review applications, manage user accounts, and suspend or restore verified clinicians with a recorded reason.',
             },
           ].map((item) => (
             <article

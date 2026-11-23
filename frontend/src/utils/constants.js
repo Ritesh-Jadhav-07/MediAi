@@ -47,3 +47,35 @@ export const VERIFICATION_STATUS = {
   REJECTED: 'REJECTED',
   SUSPENDED: 'SUSPENDED',
 };
+
+export const ACCOUNT_STATUS = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  DISABLED: 'DISABLED',
+};
+
+export const APPOINTMENT_STATUS = {
+  PENDING: 'PENDING',
+  SCHEDULED: 'SCHEDULED',
+  CONFIRMED: 'CONFIRMED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  REJECTED: 'REJECTED',
+  NO_SHOW: 'NO_SHOW',
+};
+
+export const APPOINTMENT_STATUS_OPTIONS = Object.values(APPOINTMENT_STATUS).map((value) => ({
+  value,
+  label: value
+    .toLowerCase()
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' '),
+}));
+
+export const DURATION_OPTIONS = [15, 20, 30, 45, 60, 90, 120].map((value) => ({
+  value,
+  label: `${value} minutes`,
+}));
+
+export const PAGE_SIZE = 10;

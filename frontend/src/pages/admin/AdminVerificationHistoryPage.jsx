@@ -9,19 +9,18 @@ export default function AdminVerificationHistoryPage() {
     <div>
       <PageHeader
         title="Verification history"
-        description="History is stored per doctor, not as a global feed."
+        description="History is stored on each doctor record, including approvals, rejections, resubmissions, and suspensions."
       />
       <Card>
-        <Alert variant="info" title="Pending backend">
-          There is no administrator endpoint that lists verification events across all doctors.
-          History is available on each doctor record via GET /admin/doctors/:doctorId/verification-history.
+        <Alert variant="info" title="Open a doctor record">
+          Use the doctors list to find a clinician, then review the audit trail on their detail page.
         </Alert>
         <p className="mt-4 text-sm leading-6 text-slate-600">
-          Open a pending application to review credentials, approve or reject with a reason, and
-          inspect that doctor’s audit trail.
+          You can also filter doctors by verification status, then approve, reject, suspend, or restore
+          a record with a required reason.
         </p>
         <Link to="/admin/doctors">
-          <Button className="mt-5">Go to pending doctors</Button>
+          <Button className="mt-5">Go to doctors</Button>
         </Link>
       </Card>
     </div>

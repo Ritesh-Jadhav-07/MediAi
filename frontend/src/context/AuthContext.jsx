@@ -11,7 +11,7 @@ function sanitizeUser(user) {
     password,
     refreshToken,
     passwordResetToken,
-    passwordResetExpires,
+    passwordResetExpires, 
     __v,
     ...safe
   } = user;

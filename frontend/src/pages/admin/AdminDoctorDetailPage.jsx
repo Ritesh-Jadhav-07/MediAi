@@ -27,6 +27,9 @@ export default function AdminDoctorDetailPage() {
   const [approveOpen, setApproveOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [statusReason, setStatusReason] = useState('');
+  const [nextVerification, setNextVerification] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
@@ -57,6 +60,8 @@ export default function AdminDoctorDetailPage() {
   }, [id]);
 
   const canAct = ACTIONABLE.includes(doctor?.verificationStatus);
+  const canSuspend = doctor?.verificationStatus === 'VERIFIED';
+  const canRestore = doctor?.verificationStatus === 'SUSPENDED';
 
   const onApprove = async () => {
     setBusy(true);
@@ -68,6 +73,29 @@ export default function AdminDoctorDetailPage() {
       await load();
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to approve doctor.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onUpdateVerification = async () => {
+    if (!statusReason.trim()) {
+      setError('A reason is required.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const { data } = await adminService.updateDoctorVerificationStatus(id, {
+        verificationStatus: nextVerification,
+        reason: statusReason.trim(),
+      });
+      setSuccess(data.message);
+      setStatusOpen(false);
+      setStatusReason('');
+      await load();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to update verification status.'));
     } finally {
       setBusy(false);
     }
@@ -115,7 +143,7 @@ export default function AdminDoctorDetailPage() {
         description={account?.email}
         actions={
           <Link to="/admin/doctors">
-            <Button variant="outline">Back to queue</Button>
+            <Button variant="outline">Back to doctors</Button>
           </Link>
         }
       />
@@ -221,18 +249,42 @@ export default function AdminDoctorDetailPage() {
               Reviewed {formatDateTime(doctor.reviewedAt)}
               {doctor.reviewedBy?.name ? ` by ${doctor.reviewedBy.name}` : ''}.
             </p>
-            {canAct ? (
-              <div className="mt-5 grid gap-2">
-                <Button onClick={() => setApproveOpen(true)}>Approve doctor</Button>
-                <Button variant="danger" onClick={() => setRejectOpen(true)}>
-                  Reject doctor
+            <div className="mt-5 grid gap-2">
+              {canAct && (
+                <>
+                  <Button onClick={() => setApproveOpen(true)}>Approve doctor</Button>
+                  <Button variant="danger" onClick={() => setRejectOpen(true)}>
+                    Reject doctor
+                  </Button>
+                </>
+              )}
+              {canSuspend && (
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    setNextVerification('SUSPENDED');
+                    setStatusOpen(true);
+                  }}
+                >
+                  Suspend verification
                 </Button>
-              </div>
-            ) : (
-              <Alert variant="info" className="mt-4">
-                This application cannot be approved or rejected from {doctor.verificationStatus} status.
-              </Alert>
-            )}
+              )}
+              {canRestore && (
+                <Button
+                  onClick={() => {
+                    setNextVerification('VERIFIED');
+                    setStatusOpen(true);
+                  }}
+                >
+                  Restore verification
+                </Button>
+              )}
+              {!canAct && !canSuspend && !canRestore && (
+                <Alert variant="info">
+                  This application cannot be approved or rejected from {doctor.verificationStatus} status.
+                </Alert>
+              )}
+            </div>
           </Card>
           <Card>
             <h2 className="text-sm font-semibold text-slate-900">Account</h2>
@@ -291,6 +343,32 @@ export default function AdminDoctorDetailPage() {
           required
           value={rejectionReason}
           onChange={(event) => setRejectionReason(event.target.value)}
+        />
+      </Modal>
+
+      <Modal
+        open={statusOpen}
+        title={nextVerification === 'SUSPENDED' ? 'Suspend this doctor?' : 'Restore verification?'}
+        onClose={() => setStatusOpen(false)}
+        footer={
+          <ConfirmFooter
+            danger={nextVerification === 'SUSPENDED'}
+            confirmLabel={nextVerification === 'SUSPENDED' ? 'Suspend' : 'Restore'}
+            onCancel={() => setStatusOpen(false)}
+            onConfirm={onUpdateVerification}
+            loading={busy}
+          />
+        }
+      >
+        <p className="mb-3 text-sm text-slate-600">
+          A reason is required and will be stored in the verification history.
+        </p>
+        <Textarea
+          id="statusReason"
+          label="Reason"
+          required
+          value={statusReason}
+          onChange={(event) => setStatusReason(event.target.value)}
         />
       </Modal>
     </div>

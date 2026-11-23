@@ -9,16 +9,22 @@ const NAV = {
   PATIENT: [
     { to: '/patient/dashboard', label: 'Dashboard' },
     { to: '/patient/doctors', label: 'Doctors' },
+    { to: '/patient/appointments', label: 'Appointments' },
+    { to: '/patient/reschedule-requests', label: 'Reschedule requests' },
     { to: '/patient/profile', label: 'Profile' },
   ],
   DOCTOR: [
     { to: '/doctor/dashboard', label: 'Dashboard' },
-    { to: '/doctor/profile', label: 'Profile' },
+    { to: '/doctor/requests', label: 'Requests' },
+    { to: '/doctor/appointments', label: 'Appointments' },
+    { to: '/doctor/reschedule-requests', label: 'Reschedule requests' },
     { to: '/doctor/availability', label: 'Availability' },
+    { to: '/doctor/profile', label: 'Profile' },
   ],
   ADMIN: [
     { to: '/admin/dashboard', label: 'Dashboard' },
-    { to: '/admin/doctors', label: 'Pending doctors' },
+    { to: '/admin/doctors', label: 'Doctors' },
+    { to: '/admin/users', label: 'Users' },
     { to: '/admin/verification-history', label: 'Verification history' },
   ],
 };
