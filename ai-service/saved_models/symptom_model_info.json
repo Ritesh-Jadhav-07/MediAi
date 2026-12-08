@@ -1,0 +1,10 @@
+{
+  "model": "Logistic Regression",
+  "n_features": 133,
+  "n_classes": 41,
+  "trained_on_unique_rows": 304,
+  "cv_folds": 5,
+  "cv_accuracy": 1.0,
+  "robust_accuracy": 0.9902,
+  "robust_top3_accuracy": 1.0
+}
