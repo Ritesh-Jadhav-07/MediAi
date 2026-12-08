@@ -1,0 +1,18 @@
+# MediAI AI microservice - Model 1 (Python 3.13 tested)
+pandas
+numpy
+scikit-learn
+xgboost
+shap
+matplotlib
+seaborn
+joblib
+tabulate
+ucimlrepo
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+# testing
+httpx
+pytest
